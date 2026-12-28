@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
-import { buildJsonLd } from '../data/seo';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { breadcrumbs, homeGraph } from '../data/seo';
 
 interface Props {
   title?: string;
@@ -10,15 +12,23 @@ interface Props {
   path?: string;
   /** Link-preview picture, 1200 by 630, relative to the site root. */
   image?: string;
-  /** Replaces the homepage structured data on other pages. */
-  jsonLd?: object;
+  /** Structured data for this page. The homepage describes the organisation. */
+  jsonLd?: object[];
+  /** Parent pages, for the breadcrumb: [name, path]. */
+  trail?: [string, string][];
+  noindex?: boolean;
 }
-const { title = site.title, description = site.description, path = '', image } = Astro.props;
+const { title = site.title, description = site.description, path = '', image, trail = [], noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const origin = `${Astro.site?.origin ?? 'https://www.technektar.com'}${base}`;
-const ogImage = `${origin}/${image ?? 'logo.jpg'}`;
+const ogImage = `${origin}/${image ?? 'flight/share-home.jpg'}`;
 const canonical = `${origin}/${path}`;
-const jsonLd = Astro.props.jsonLd ?? buildJsonLd(origin);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': path
+    ? [breadcrumbs(origin, [...trail, [title.split(/[:|]/)[0]!.trim(), path]]), ...(Astro.props.jsonLd ?? [])]
+    : homeGraph(origin),
+};
 ---
 
 <!doctype html>
@@ -34,13 +44,9 @@ const jsonLd = Astro.props.jsonLd ?? buildJsonLd(origin);
     <!-- Let search and answer engines show full previews. -->
     <meta
       name="robots"
-      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+      content={noindex ? 'noindex' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'}
     />
     <meta name="author" content={site.name} />
-    <meta
-      name="keywords"
-      content={site.hero.capabilities.flatMap((t) => t.items as readonly string[]).join(', ')}
-    />
 
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_GB" />
@@ -49,8 +55,8 @@ const jsonLd = Astro.props.jsonLd ?? buildJsonLd(origin);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
-    {image && <meta property="og:image:width" content="1200" />}
-    {image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -62,26 +68,19 @@ const jsonLd = Astro.props.jsonLd ?? buildJsonLd(origin);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Montserrat:wght@600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <script is:inline>document.documentElement.classList.add('js');</script>
-    <slot />
-    <script>
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) {
-              e.target.classList.add('is-visible');
-              io.unobserve(e.target);
-            }
-          }
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll('.reveal, .reveal-stagger').forEach((el) => io.observe(el));
-    </script>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main"><slot /></main>
+    <Footer />
   </body>
 </html>
+
+<style>
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 99; background: #fff; padding: 10px 18px; border-radius: 999px; }
+  .skip:focus { left: 12px; }
+</style>

@@ -1,0 +1,51 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { writing } from '../../data/writing';
+import { bookNode } from '../../data/seo';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const origin = `${Astro.site?.origin}${base}`;
+const clean = (s: string) => s.replace(' ↗', '').replace('Print · ', '');
+const print = writing.book.stores.filter((s) => s.label.startsWith('Print'));
+const ebook = writing.book.stores.filter((s) => !s.label.startsWith('Print'));
+---
+
+<Layout
+  title="The Proven Word: Bhartṛhari’s Vākyapadīya, machine-verified | TechNektar®"
+  description="The Proven Word is a machine-verified reading of Bhartṛhari’s Vākyapadīya: all 1,796 verses, with accepted readings checked in Lean 4. In print and as an ebook."
+  path="publishing/the-proven-word/"
+  trail={[['Publishing', 'publishing/']]}
+  jsonLd={[bookNode(origin)]}
+>
+  <PageHead title="The Proven Word" intro="A machine-verified reading of Bhartṛhari’s Vākyapadīya, the classic Indian work on how words come to mean things." area="publishing" trail={[['Publishing', 'publishing/']]}>
+    <a class="btn" href="#buy">Buy the book</a>
+  </PageHead>
+  <section class="band">
+    <div class="wrap split">
+      <img src={`${base}/covers/proven-word.webp`} alt="Cover of The Proven Word" />
+      <div>
+        <h2>Fifteen centuries of argument, one patient reader</h2>
+        <p class="lead">Bhartṛhari asked how a string of sounds becomes a thought. Scholars have argued over his verses ever since.</p>
+        <div class="rows">
+          <div><h3>The whole work</h3><p>All 1,796 verses, in a living edition called Vākya-Vallarī, “the vine of the sentence”.</p></div>
+          <div><h3>Checked by machine</h3><p>Each accepted reading is proved against its contract in the Lean 4 proof checker, so you can see which readings are consistent.</p></div>
+          <div><h3>Open to inspect</h3><p>The proofs and the text behind the book are <a href={`${base}/research/vakya-vallari/`}>open research</a>.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band tint" id="buy">
+    <div class="wrap split">
+      <h2>Where to buy</h2>
+      <div class="rows">
+        <div><h3>In print</h3><div class="links">{print.map((s) => <a href={s.href}>{clean(s.label)}</a>)}</div></div>
+        <div><h3>As an ebook</h3><div class="links">{ebook.map((s) => <a href={s.href}>{clean(s.label)}</a>)}</div></div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  img { width: 100%; max-width: 340px; border-radius: 6px; box-shadow: 0 18px 44px #1b123040; }
+  .rows { margin-top: 32px; }
+</style>

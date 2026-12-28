@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Cases from '../../components/Cases.astro';
+import Talk from '../../components/Talk.astro';
+import { deeptechExperience } from '../../data/research';
+import { services } from '../../data/services';
+import { works } from '../../data/work';
+import { serviceNode } from '../../data/seo';
+export const getStaticPaths = () => services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+const { s } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const proof = works.filter((w) => w.service === s.slug);
+const path = `consulting/${s.slug}/`;
+---
+
+<Layout title={`${s.seoTitle} | TechNektar®`} description={s.description} path={path} trail={[['Consulting', 'consulting/']]} jsonLd={[serviceNode(s, path)]}>
+  <PageHead title={s.title} intro={s.intro} area="consulting" trail={[['Consulting', 'consulting/']]}>
+    <a class="btn" href={`${base}/contact/`}>Book a conversation</a>
+  </PageHead>
+  <section class="band">
+    <div class="wrap split">
+      <h2>You might be saying</h2>
+      <ul class="asks">{s.asks.map((a) => <li>“{a}”</li>)}</ul>
+    </div>
+  </section>
+  <section class="band tint">
+    <div class="wrap split">
+      <h2>What we can do</h2>
+      <div class="rows">{s.offers.map((o) => <div><h3>{o.name}</h3><p>{o.text}</p></div>)}</div>
+    </div>
+  </section>
+  {s.slug === 'deep-tech' && (
+    <section class="band">
+      <div class="wrap">
+        <h2>Case studies</h2>
+        <p class="lead">Engineering work from the decades before TechNektar.</p>
+        <Cases />
+        <div class="past">{deeptechExperience.map((e) => <div><h3>{e.title}</h3><p>{e.body}</p></div>)}</div>
+      </div>
+    </section>
+  )}
+  <section class:list={['band', { tint: s.slug === 'deep-tech' }]}>
+    <div class="wrap split">
+      <div>
+        <h2>Our own work in this field</h2>
+        <p class="lead">Open research you can read, run and question before you talk to us.</p>
+      </div>
+      <div class="rows">
+        {proof.map((w) => <div><h3><a href={`${base}/research/${w.slug}/`}>{w.title}</a></h3><p>{w.name}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <Talk />
+</Layout>
+
+<style>
+  .asks li { font: 600 clamp(20px, 2.2vw, 27px)/1.3 var(--font-heading); letter-spacing: -0.01em; padding-block: 12px; color: var(--link); }
+  .past { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px; margin-top: 52px; }
+  .past p { color: var(--soft); margin-top: 6px; }
+</style>

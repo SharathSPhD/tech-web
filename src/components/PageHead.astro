@@ -1,0 +1,52 @@
+---
+import { areas } from '../data/flight';
+interface Props {
+  title: string;
+  intro?: string;
+  /** The homepage hexagon this page belongs to: it glows in the header art. */
+  area?: string;
+  trail?: [string, string][];
+}
+const { title, intro, area = 'consulting', trail = [] } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const spot = areas.find((a) => a.id === area)!;
+const S = 1.35;
+const hexagon = Array.from({ length: 6 }, (_, j) => `${spot.x + spot.r * Math.cos((j * Math.PI) / 3)},${spot.y + spot.r * Math.sin((j * Math.PI) / 3)}`).join(' ');
+---
+
+<header class="dark head">
+  <div class="art" aria-hidden="true">
+    <div style={`width:${720 * S}px;height:${720 * S}px;left:calc(50% - ${spot.x * S}px);top:calc(50% - ${spot.y * S}px)`}>
+      <img src={`${base}/flight/butterfly.webp`} alt="" width="1440" height="1440" />
+      <svg viewBox="0 0 720 720">
+        {spot.hex ? <polygon points={hexagon} /> : <circle cx={spot.x} cy={spot.y} r={spot.r} />}
+      </svg>
+    </div>
+  </div>
+  <div class="wrap">
+    {trail.length > 0 && (
+      <nav aria-label="Breadcrumb">
+        {trail.map(([name, path]) => <a href={`${base}/${path}`}>{name}</a>)}
+      </nav>
+    )}
+    <h1>{title}</h1>
+    {intro && <p>{intro}</p>}
+    <div class="actions"><slot /></div>
+  </div>
+</header>
+
+<style>
+  .head { position: relative; overflow: hidden; background: radial-gradient(circle at 75% 45%, var(--deep-teal), #1c1038 60%, var(--night)); padding-block: clamp(48px, 6.5vw, 92px); }
+  .art { position: absolute; inset: 0 0 0 50%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 38%); }
+  .art div { position: absolute; }
+  .art img, .art svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  svg { overflow: visible; fill: none; stroke: var(--gold); stroke-width: 3; filter: drop-shadow(0 0 6px var(--gold)); }
+  .wrap { position: relative; }
+  h1 { color: #fff; font-size: clamp(34px, 4.7vw, 58px); line-height: 1.06; max-width: 13em; }
+  p { font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; color: #e4e1f3; max-width: 32em; margin-top: 18px; }
+  h1, p, nav { max-width: min(100%, 620px); }
+  nav { margin-bottom: 14px; font-weight: 600; display: flex; gap: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .actions:empty { display: none; }
+  @media (max-width: 900px) { .art { inset: 0; opacity: 0.2; mask-image: none; } }
+</style>

@@ -1,48 +1,24 @@
 export const site = {
   name: 'TechNektar',
   tagline: 'Cross-Pollinating Innovation',
-  title: 'TechNektar® — Where frontier research becomes product',
+  title: 'TechNektar® | AI, deep-tech and fintech research consultancy',
   description:
-    'TechNektar® is an independent research and engineering consultancy across AI, deep-tech and fintech — foundation models, mechanistic interpretability, fine-tuning, reinforcement-learning control, aerodynamics, turbomachinery and causal analytics.',
+    'TechNektar® is an independent research and engineering consultancy in AI, deep-tech and fintech, and the maker of neo-fm. Based in London and Bengaluru, working worldwide.',
   email: 'info@technektar.com',
   nav: [
-    { label: 'Practice', href: '#practice' },
-    { label: 'Research', href: '#research' },
-    { label: 'Media', href: '#media' },
-    { label: 'Writing', href: '#writing' },
+    { label: 'Products', href: '/products/' },
+    { label: 'Consulting', href: '/consulting/' },
+    { label: 'Research', href: '/research/' },
+    { label: 'Open source', href: '/open-source/' },
+    { label: 'Publishing', href: '/publishing/' },
+    { label: 'About', href: '/about/' },
   ],
-  cta: { label: 'Work with us', href: '#contact' },
+  cta: { label: 'Book a conversation', href: '/contact/' },
   hero: {
-    badge: 'Research & Engineering',
     heading: 'Where frontier research becomes product',
-    sub: 'TechNektar® works across three fields that feed each other — <strong>AI</strong>, <strong>deep-tech engineering</strong> and <strong>fintech</strong>.',
-    primary: { label: 'Explore the work →', href: '#research' },
-    secondary: { label: 'Book a conversation', href: '#contact' },
-    /** Three tiers, coarse to specific: where we work, what we practise, what we build. */
-    capabilities: [
-      {
-        label: 'Domains',
-        items: ['AI', 'Energy', 'Aerospace', 'Power Generation', 'Fintech', 'Neuroscience'],
-      },
-      {
-        label: 'Disciplines',
-        items: ['Software', 'Aerodynamics', 'Turbomachinery', 'Trading & Pricing'],
-      },
-      {
-        label: 'Solutions',
-        items: [
-          'Mechanistic Interpretability',
-          'Fine-Tuning',
-          'Pretraining',
-          'Foundation Models',
-          'Design Optimisation',
-          'Controls',
-          'Analytics',
-          'Causal Inference',
-        ],
-      },
-    ],
+    sub: 'TechNektar® carries ideas between fields that rarely meet. We consult in AI, deep-tech engineering and fintech, and we build products of our own.',
   },
+  expertise: ['Artificial intelligence', 'Mechanistic interpretability', 'Fine-tuning', 'Foundation models', 'AI safety', 'Aerodynamics', 'Turbomachinery', 'Supercritical CO₂ power cycles', 'Digital twins', 'Reinforcement-learning control', 'Predictive maintenance', 'Causal inference', 'World models'],
   // Modelled as fields, not display strings: the footer lines and the
   // schema.org PostalAddress are both derived from these (see addressLines).
   addresses: [
@@ -78,7 +54,7 @@ export const site = {
     // (UKIPO certificate, effective 22 July 2026). Only legally necessary
     // identifiers are shown; the GSTIN is the Indian entity's public registration.
     entity:
-      'TechNektar® — UK registered trade mark No. UK00004419288 (classes 9, 16, 42). An independent research & engineering consultancy based in Bengaluru, India · GSTIN 29BBRPS0350L1Z1.',
+      'TechNektar® is a UK registered trade mark No. UK00004419288 (classes 9, 16, 42). An independent research & engineering consultancy based in Bengaluru, India · GSTIN 29BBRPS0350L1Z1.',
     copyright: '© 2026 TechNektar® · Cross-Pollinating Innovation',
   },
 } as const;

@@ -1,0 +1,18 @@
+---
+interface Props { title?: string; text?: string }
+const { title = 'Which two fields meet in your problem?', text = 'Tell us what you are working on. If we are not the right people, we will say so.' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section class="dark band">
+  <div class="wrap row">
+    <div><h2>{title}</h2><p class="lead">{text}</p></div>
+    <a class="btn" href={`${base}/contact/`}>Book a conversation</a>
+  </div>
+</section>
+
+<style>
+  section { background: linear-gradient(100deg, var(--violet), var(--deep-teal)); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; }
+  .row > div { flex: 1 1 420px; }
+</style>

@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import Talk from '../components/Talk.astro';
+import { repoGroups, repos } from '../data/repos';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout
+  title="Open source: agent plugins, AI safety, reasoning and control | TechNektar®"
+  description={`${repos.length} open-source projects from TechNektar: Claude Code plugins, interpretability tools, Sanskrit language models, power-cycle control, pricing and causality.`}
+  path="open-source/"
+>
+  <PageHead title="Open source" intro={`${repos.length} public projects you can read, run and build on.`} area="open-source">
+    <a class="btn" href="https://github.com/SharathSPhD">See them on GitHub</a>
+  </PageHead>
+  <section class="band">
+    <div class="wrap">
+      <div class="find">
+        <label for="q">Search projects</label>
+        <input id="q" type="search" placeholder="Try “agent” or “Sanskrit”" />
+        <p id="count" role="status"></p>
+      </div>
+      {repoGroups.map((g) => (
+        <div class="split group" data-group>
+          <h2>{g}</h2>
+          <div class="rows">
+            {repos.filter((r) => r.group === g).map((r) => (
+              <div data-repo>
+                <h3><a href={`https://github.com/SharathSPhD/${r.repo}`}>{r.name}</a></h3>
+                <p>{r.text}</p>
+                {r.page && <div class="links"><a href={`${base}/research/${r.page}/`}>Read about the research</a></div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <Talk title="Using one of these?" text="Tell us what you are building, or ask for help putting it to work." />
+</Layout>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const count = document.getElementById('count')!;
+  const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const items = [...document.querySelectorAll<HTMLElement>('[data-repo]')].map((el) => ({ el, text: plain(el.closest('[data-group]')!.querySelector('h2')!.textContent + ' ' + el.textContent) }));
+  q.addEventListener('input', () => {
+    const words = plain(q.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const { el, text } of items) {
+      el.hidden = !words.every((w) => text.includes(w));
+      if (!el.hidden) n++;
+    }
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('[data-repo]:not([hidden])')));
+    count.textContent = words.length ? (n ? `${n} of ${items.length} projects` : 'No projects match. Try a shorter word.') : '';
+  });
+</script>
+
+<style>
+  .find { max-width: 520px; margin-bottom: 52px; }
+  label { font-weight: 700; }
+  input { display: block; width: 100%; font: inherit; margin-top: 8px; padding: 13px 18px; border: 1.5px solid #9aa1b5; border-radius: 999px; color: inherit; }
+  #count { min-height: 1.6em; margin-top: 8px; color: var(--soft); }
+  .group + .group { margin-top: 52px; padding-top: 52px; border-top: 1px solid var(--line); }
+</style>

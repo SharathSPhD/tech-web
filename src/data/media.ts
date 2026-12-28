@@ -37,7 +37,7 @@ export const talks: Talk[] = [
     id: 'U9Z0TIeq1Fc',
     title: 'Active Circuit Discovery',
     venue: 'Active Inference Institute · ModelStream 010.1',
-    note: 'An invited live session on finding the features that causally drive a language model’s answer — active inference over attribution graphs, walked through end to end.',
+    note: 'An invited live session on finding the features that causally drive a language model’s answer: active inference over attribution graphs, walked through end to end.',
     uploadDate: '2026-07-30T01:56:19-07:00',
   },
 ];
@@ -57,7 +57,7 @@ export const appEmbeds: AppEmbed[] = [
   {
     id: 'prabodha',
     title: 'Prabodha',
-    strap: 'Jailbreak-defense workbench — recognition-gated steering, live',
+    strap: 'Jailbreak-defense workbench: recognition-gated steering, live',
     embedUrl: 'https://prabodha-live.vercel.app',
     openUrl: 'https://prabodha-live.vercel.app',
     tag: 'AI safety',
@@ -73,7 +73,7 @@ export const appEmbeds: AppEmbed[] = [
   {
     id: 'prayoga',
     title: 'Prayoga',
-    strap: 'Interactive research essay — refusal as a captured symmetry',
+    strap: 'Interactive research essay: refusal as a broken symmetry',
     embedUrl: 'https://sharathsphd.github.io/prayoga/',
     openUrl: 'https://sharathsphd.github.io/prayoga/',
     tag: 'Research site',
@@ -81,7 +81,7 @@ export const appEmbeds: AppEmbed[] = [
   {
     id: 'triz',
     title: 'TRIZ Arena',
-    strap: 'Live benchmark dashboard — plugin vs vanilla Claude, with ELO',
+    strap: 'Live benchmark dashboard: plugin vs vanilla Claude, with ELO',
     embedUrl: 'https://sharathsphd.github.io/triz-engine/',
     openUrl: 'https://sharathsphd.github.io/triz-engine/',
     tag: 'Tooling',
@@ -97,7 +97,7 @@ export const appEmbeds: AppEmbed[] = [
   {
     id: 'sabda',
     title: 'Śabda-ALM',
-    strap: 'Sound as meaning — a speech-centred language model',
+    strap: 'Sound as meaning, in a speech-centred language model',
     embedUrl: 'https://sharathsphd.github.io/pranava/',
     openUrl: 'https://sharathsphd.github.io/pranava/',
     tag: 'Research site',
@@ -105,7 +105,7 @@ export const appEmbeds: AppEmbed[] = [
   {
     id: 'kundali',
     title: 'Kundali',
-    strap: 'Machine-verified jyotiṣa engine — 196 tests, Lean 4 proofs',
+    strap: 'Machine-verified jyotiṣa engine: 196 tests, Lean 4 proofs',
     embedUrl: 'https://kundali-five.vercel.app',
     openUrl: 'https://kundali-five.vercel.app',
     tag: 'Applied build',

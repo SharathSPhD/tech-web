@@ -30,6 +30,8 @@ export function mountFlight(root) {
   let p = 0, target = 0, current = 0, hover = -1;
   let raf = 0, last = 0, visible = true, pushed = false, opener = null;
   let wingTime = 0;
+  // On the homepage each hexagon leads to a page rather than a panel.
+  const leads = !!chapters[0].href;
 
   const art = {};
   const loads = ['plate', 'wingL', 'wingR', 'body', 'word'].map((name) => {
@@ -135,9 +137,10 @@ export function mountFlight(root) {
     last = now;
     if (!still.matches) wingTime += dt / 1000;
     if (p !== target) {
-      const step = still.matches ? 1 : dt / FLIGHT_MS;
+      const step = still.matches ? 1 : dt / (leads ? 700 : FLIGHT_MS);
       p = target > p ? Math.min(target, p + step) : Math.max(target, p - step);
       if (p === target) settle();
+      if (leads && p === 1) return location.assign(chapters[current].href);
     }
     draw();
     wake();
@@ -159,6 +162,7 @@ export function mountFlight(root) {
     current = i;
     panels.forEach((el, j) => (el.hidden = j !== i));
     cell.scrollTop = 0;
+    if (leads) cell.style.setProperty('--glow', chapters[i].color);
     front.inert = true;
     tip.hidden = true;
     target = 1;
@@ -166,7 +170,7 @@ export function mountFlight(root) {
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
     draw();
     wake();
-    panels[i].querySelector(hop ? '[data-next]' : '[data-back]').focus({ preventScroll: true });
+    if (!leads) panels[i].querySelector(hop ? '[data-next]' : '[data-back]').focus({ preventScroll: true });
   }
 
   function hide() {
@@ -182,6 +186,7 @@ export function mountFlight(root) {
   const plain = () => location.pathname + location.search;
 
   function go(i) {
+    if (leads) return show(i);
     const hash = `#${chapters[i].id}`;
     if (target === 1) history.replaceState(null, '', plain() + hash);
     else {
@@ -201,10 +206,20 @@ export function mountFlight(root) {
   }
 
   function route() {
+    if (leads) return;
     const i = chapters.findIndex((c) => `#${c.id}` === location.hash);
     if (i < 0) hide();
     else if (target === 0 || i !== current) show(i);
   }
+
+  // Coming back with the browser's Back button can revive this page mid-flight.
+  addEventListener('pageshow', (ev) => {
+    if (!ev.persisted || !leads) return;
+    p = target = 0;
+    front.inert = false;
+    draw();
+    wake();
+  });
 
   function hit(ev) {
     const box = root.getBoundingClientRect();
@@ -218,7 +233,9 @@ export function mountFlight(root) {
 
   canvas.addEventListener('click', (ev) => {
     const i = hit(ev);
-    if (i >= 0 && target === 0) go(i);
+    if (i < 0 || target !== 0) return;
+    if (leads && still.matches) location.assign(chapters[i].href);
+    else go(i);
   });
   canvas.addEventListener('pointermove', (ev) => {
     if (ev.pointerType === 'touch') return;
@@ -239,12 +256,16 @@ export function mountFlight(root) {
   root.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-go],[data-back],[data-next]');
     if (!el) return;
+    if (leads) {
+      if (still.matches || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+    }
     if (el.hasAttribute('data-back')) back();
     else if (el.hasAttribute('data-next')) go((current + 1) % chapters.length);
     else go(Number(el.dataset.go));
   });
   addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') back();
+    if (ev.key === 'Escape' && !leads) back();
   });
   addEventListener('popstate', route);
   addEventListener('hashchange', route);

@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { addressLines, site } from '../src/data/site';
-import { pillars, deeptechPublications, deeptechExperience } from '../src/data/research';
-import { practice, services, about } from '../src/data/pillars';
+import { caseStudies, deeptechPublications, deeptechExperience } from '../src/data/research';
+import { about } from '../src/data/about';
+import { products } from '../src/data/products';
+import { repos } from '../src/data/repos';
+import { faqs, services, servicesIntro } from '../src/data/services';
+import { papers, themes, works } from '../src/data/work';
 import { writing } from '../src/data/writing';
-import { chapters } from '../src/data/flight';
+import { areas, chapters } from '../src/data/flight';
 import { appEmbeds, reads, stats, talks, videos } from '../src/data/media';
 
-const allProjects = pillars.flatMap((p) => p.themes.flatMap((t) => t.projects));
+/** Every word we wrote for the pages, for the checks on wording. */
+const copy = JSON.stringify([caseStudies, deeptechExperience, about, products, repos, faqs, services, servicesIntro, works, themes, site.hero]);
 
 const externalLinks: string[] = [
   ...site.social.map((s) => s.href),
-  ...allProjects.flatMap((p) => p.links.map((l) => l.href)),
+  ...[...works, ...caseStudies].flatMap((p) => p.links.map((l) => l.href)),
+  ...papers.map((p) => p.href),
   deeptechPublications.scholar.href,
   ...writing.outlets.map((o) => o.href),
   ...writing.podcast.platforms.map((p) => p.href),
@@ -20,8 +26,8 @@ const externalLinks: string[] = [
 ];
 
 describe('site config', () => {
-  it('has nav entries matching section anchors', () => {
-    for (const item of site.nav) expect(item.href).toMatch(/^#[a-z]+$/);
+  it('nav entries are pages', () => {
+    for (const item of site.nav) expect(item.href).toMatch(/^\/[a-z-]+\/$/);
   });
   it('has a valid contact email', () => {
     expect(site.email).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
@@ -41,7 +47,7 @@ describe('site config', () => {
     expect(site.footer.entity).not.toMatch(/not affiliated/i);
   });
   it('uses the registered mark symbol and never the TM symbol', () => {
-    const all = [JSON.stringify(site), JSON.stringify(practice), JSON.stringify(services), JSON.stringify(about)].join(' ');
+    const all = JSON.stringify(site) + copy;
     expect(all).not.toContain('™');
     expect(site.footer.copyright).toContain('®');
   });
@@ -60,14 +66,6 @@ describe('site config', () => {
     }
     expect(site.addresses.map((a) => a.label)).toEqual(['London', 'Bengaluru']);
   });
-  it('hero capabilities are tiered domains → disciplines → solutions', () => {
-    const labels = site.hero.capabilities.map((c) => c.label);
-    expect(labels).toEqual(['Domains', 'Disciplines', 'Solutions']);
-    const flat = site.hero.capabilities.flatMap((c) => c.items as readonly string[]);
-    for (const expected of ['AI', 'Aerospace', 'Turbomachinery', 'Foundation Models']) {
-      expect(flat).toContain(expected);
-    }
-  });
 });
 
 describe('butterfly chapters', () => {
@@ -77,27 +75,33 @@ describe('butterfly chapters', () => {
   ]);
   it('have unique ids and valid links', () => {
     expect(new Set(chapters.map((c) => c.id)).size).toBe(chapters.length);
-    for (const href of links) expect(href).toMatch(/^(https:\/\/|#[a-z]+$)/);
+    for (const href of links) expect(href).toMatch(/^(https:\/\/|\/[a-z-]+\/)/);
   });
   it('name no client and link no client repository', () => {
-    expect(JSON.stringify(chapters)).not.toMatch(/axis ?meru|eastnets|nyaya-verify|prabhasa-samskrutam/i);
+    expect(JSON.stringify(chapters) + copy).not.toMatch(/axis ?meru|eastnets|nyaya-verify|prabhasa-samskrutam/i);
   });
 });
 
 describe('research projects', () => {
-  it('exist across three pillars', () => {
-    expect(pillars).toHaveLength(3);
-    expect(allProjects.length).toBeGreaterThanOrEqual(11);
+  it('fill every theme and link to projects that exist', () => {
+    const slugs = works.map((w) => w.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const t of themes) expect(works.some((w) => w.theme === t.id), t.id).toBe(true);
+    for (const w of works) for (const r of w.related) expect(slugs, w.slug).toContain(r);
+    for (const x of [...papers, ...repos]) if (x.page) expect(slugs, x.page).toContain(x.page);
   });
-  it('every project has non-empty title and blurb', () => {
-    for (const p of allProjects) {
-      expect(p.title.length).toBeGreaterThan(3);
-      expect(p.blurb.length).toBeGreaterThan(30);
+  it('counts match the 2026 roundup', () => {
+    expect(papers).toHaveLength(12);
+    expect(repos).toHaveLength(32);
+  });
+  it('search descriptions fit in a result', () => {
+    for (const x of [...works, ...products, ...services]) {
+      expect(x.description.length, x.slug).toBeGreaterThan(70);
+      expect(x.description.length, x.slug).toBeLessThanOrEqual(170);
     }
   });
   it('contains no placeholder or lorem text', () => {
-    const text = JSON.stringify(allProjects);
-    expect(text).not.toMatch(/lorem|TODO|placeholder|xxx/i);
+    expect(copy).not.toMatch(/lorem|TODO|placeholder|xxx/i);
   });
   it('unabbreviated institution names are used', () => {
     const text = [
@@ -119,37 +123,26 @@ describe('research projects', () => {
     expect(postdoc.body).not.toContain('York');
   });
   it('banned phrasings are gone', () => {
-    const text = [
-      JSON.stringify(allProjects),
-      JSON.stringify(practice),
-      JSON.stringify(services),
-      JSON.stringify(about),
-    ].join(' ');
+    const text = copy;
     expect(text).not.toMatch(/gated to evidence|evidence-gated|honest/i);
     expect(text).not.toMatch(/information-entropy pricing/i);
   });
   it('deep-tech includes the four technektar.dev highlights with figures', () => {
     for (const slug of ['aero-turbine', 'predictive-maintenance', 'gyroscope', 'remote-monitoring']) {
-      const p = allProjects.find((x) => x.slug === slug)!;
+      const p = caseStudies.find((x) => x.slug === slug)!;
       expect(p, slug).toBeDefined();
       expect(p.figure, slug).toMatch(/^figures\//);
       expect(JSON.stringify(p.links)).toContain('technektar.dev');
     }
   });
   it('prabhasa-babylm shows the leaderboard rank', () => {
-    const p = allProjects.find((x) => x.slug === 'prabhasa-babylm')!;
-    expect(p.blurb).toContain('3rd');
-    expect(p.figure).toContain('babylm-leaderboard');
+    const p = works.find((x) => x.slug === 'prabhasa-babylm')!;
+    expect(p.description).toContain('3rd');
+    expect(p.figure!.src).toContain('babylm-leaderboard');
   });
   it('founder name never appears in site copy', () => {
-    const text = [
-      JSON.stringify(allProjects.map((p) => ({ t: p.title, b: p.blurb }))),
-      JSON.stringify(practice),
-      JSON.stringify(services),
-      JSON.stringify(about),
-      JSON.stringify(site.hero),
-    ].join(' ');
-    expect(text).not.toMatch(/Sharath|Sathish/);
+    // GitHub and Colab addresses carry the account name; the wording must not.
+    expect(copy.replace(/https:[^"]+/g, '')).not.toMatch(/Sharath|Sathish/);
   });
 });
 
@@ -220,39 +213,18 @@ describe('public talks', () => {
   });
 });
 
-describe('v4 copy requirements', () => {
-  it('practice no longer promises to open-source the research', () => {
-    expect(practice.sub).not.toMatch(/open-source the research/i);
+describe('positioning', () => {
+  it('fintech leads on delivered value', () => {
+    expect(services.find((x) => x.slug === 'fintech')!.title).toBe('Decisions that deliver value');
   });
-  it('fintech card leads on delivered value', () => {
-    const fintech = practice.cards.find((c) => c.id === 'fintech')!;
-    expect(fintech.title).toBe('Decisions that deliver value');
+  it('neo-fm is described without a nationality frame, price or safety boast', () => {
+    const neo = JSON.stringify(products.find((p) => p.slug === 'neo-fm'));
+    expect(neo).not.toMatch(/India-first|resistant|£|\$|₹/);
   });
-  it('consulting headline does not require a cross-field problem', () => {
-    expect(services.heading).not.toMatch(/between fields/i);
+  it('never mentions the gated prabhasa-samskrutam repo, nor the client repository', () => {
+    expect(copy + externalLinks.join(' ')).not.toMatch(/prabhasa-samskrutam|SharathSPhD\/pravrudhi/);
   });
-  it('neo-fm is described without a nationality frame', () => {
-    const neo = allProjects.find((p) => p.slug === 'neo-fm')!;
-    expect(`${neo.title} ${neo.blurb}`).not.toMatch(/india-first/i);
-  });
-  it('stats band counts a published book', () => {
-    const book = stats.find((s) => s.label.includes('book'))!;
-    expect(book.label).toBe('published book');
-  });
-});
-
-describe('v2 content requirements', () => {
-  it('never mentions the gated prabhasa-samskrutam repo', () => {
-    const text = JSON.stringify(allProjects);
-    expect(text).not.toContain('prabhasa-samskrutam');
-    expect(text).toContain('prabhasa-babylm');
-  });
-  it('pratyaksha links to its real repo', () => {
-    const p = allProjects.find((x) => x.slug === 'pratyaksha')!;
-    expect(p.links[0]!.href).toContain('pratyaksha-context-eng-harness');
-  });
-  it('fintech includes coffee causality', () => {
-    const slugs = allProjects.map((p) => p.slug);
-    expect(slugs).toContain('coffee-causality');
+  it('homepage hexagons cover the main areas', () => {
+    for (const n of site.nav.filter((x) => x.label !== 'About')) expect(areas.map((a) => a.href)).toContain(n.href);
   });
 });

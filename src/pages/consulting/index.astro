@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Cases from '../../components/Cases.astro';
+import Talk from '../../components/Talk.astro';
+import { faqs, services, servicesIntro } from '../../data/services';
+import { faqPage } from '../../data/seo';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout
+  title="Consulting: AI, deep-tech engineering and fintech | TechNektar®"
+  description="Hands-on research and engineering consulting in AI, turbomachinery, control, causal analytics and fintech. From a two-day teardown to a multi-month build."
+  path="consulting/"
+  jsonLd={[faqPage(faqs)]}
+>
+  <PageHead title={servicesIntro.title} intro={servicesIntro.sub} area="consulting">
+    <a class="btn" href={`${base}/contact/`}>Book a conversation</a>
+  </PageHead>
+  <section class="band">
+    <div class="wrap">
+      {services.map((s) => (
+        <div class="split area">
+          <div>
+            <h2><a href={`${base}/consulting/${s.slug}/`}>{s.name}</a></h2>
+            <p class="lead">{s.summary}</p>
+          </div>
+          <ul>{s.offers.map((o) => <li>{o.name}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="band tint" id="cases">
+    <div class="wrap">
+      <h2>Case studies</h2>
+      <p class="lead">Engineering work from the decades before TechNektar.</p>
+      <Cases />
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap split">
+      <h2>Questions people ask first</h2>
+      <div class="rows">{faqs.map((f) => <div><h3>{f.q}</h3><p>{f.a}</p></div>)}</div>
+    </div>
+  </section>
+  <Talk />
+</Layout>
+
+<style>
+  .area + .area { margin-top: 44px; padding-top: 44px; border-top: 1px solid var(--line); }
+  .area li { font-size: 19px; padding-block: 8px; }
+</style>

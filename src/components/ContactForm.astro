@@ -1,0 +1,71 @@
+---
+import { site } from '../data/site';
+---
+
+<div>
+  <div class="sent-panel" id="form-sent" hidden>
+    <div class="check">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+    </div>
+    <h3>Message sent</h3>
+    <p>Thanks — we'll be in touch shortly at the address you gave.</p>
+  </div>
+  <form id="contact-form" method="POST" action="/api/contact" data-mailto={`mailto:${site.email}`}>
+    <input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+    <label for="cf-name">Name</label>
+    <input id="cf-name" name="name" required type="text" autocomplete="name" />
+    <label for="cf-email">Email</label>
+    <input id="cf-email" name="email" required type="email" autocomplete="email" />
+    <label for="cf-msg">What are you working on?</label>
+    <textarea id="cf-msg" name="message" required rows="4"></textarea>
+    <button type="submit">Send message</button>
+    <p class="form-err mono" id="form-err" hidden>
+      Couldn't send just now — your mail app will open instead.
+    </p>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const sent = document.getElementById('form-sent');
+  const err = document.getElementById('form-err');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      message: String(data.get('message') ?? ''),
+      company: String(data.get('company') ?? ''),
+    };
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      form.hidden = true;
+      if (sent) sent.hidden = false;
+    } catch {
+      // API unreachable (e.g. static preview) — open the visitor's mail app instead.
+      if (err) err.hidden = false;
+      const mailto = form.dataset.mailto ?? 'mailto:info@technektar.com';
+      const subject = encodeURIComponent(`Website enquiry from ${payload.name}`);
+      const body = encodeURIComponent(`${payload.message}\n\n— ${payload.name} <${payload.email}>`);
+      window.location.href = `${mailto}?subject=${subject}&body=${body}`;
+    }
+  });
+</script>
+
+<style>
+  form { display: grid; gap: 7px; }
+  label { font-weight: 700; margin-top: 12px; }
+  input, textarea { font: inherit; width: 100%; padding: 12px 14px; border: 1.5px solid #9aa1b5; border-radius: 10px; background: #fff; color: var(--ink); }
+  textarea { resize: vertical; }
+  button { justify-self: start; margin-top: 18px; padding: 14px 28px; border: 0; border-radius: 999px; background: var(--link); color: #fff; font-weight: 700; cursor: pointer; }
+  button:hover { background: var(--violet); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .check { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--link); margin-bottom: 16px; }
+  .form-err { color: #a02020; }
+</style>

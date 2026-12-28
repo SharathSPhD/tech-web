@@ -1,0 +1,52 @@
+---
+import { addressLines, site } from '../data/site';
+import { products } from '../data/products';
+import { services } from '../data/services';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<footer class="dark">
+  <div class="wrap grid">
+    <div>
+      <p class="name">{site.name}<sup>®</sup></p>
+      <p>{site.tagline}</p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <nav aria-label="Consulting">
+      <a href={`${base}/consulting/`}><b>Consulting</b></a>
+      {services.map((s) => <a href={`${base}/consulting/${s.slug}/`}>{s.name}</a>)}
+    </nav>
+    <nav aria-label="Products">
+      <a href={`${base}/products/`}><b>Products</b></a>
+      {products.map((p) => <a href={`${base}/products/${p.slug}/`}>{p.name}</a>)}
+    </nav>
+    <nav aria-label="Explore">
+      <a href={`${base}/research/`}>Research</a>
+      <a href={`${base}/open-source/`}>Open source</a>
+      <a href={`${base}/publishing/`}>Publishing</a>
+      <a href={`${base}/2026/`}>2026 in flight</a>
+      <a href={`${base}/about/`}>About</a>
+    </nav>
+    <nav aria-label="Elsewhere">
+      {site.social.map((s) => <a href={s.href}>{s.label}</a>)}
+    </nav>
+  </div>
+  <div class="wrap legal">
+    {site.addresses.map((a) => <p>{addressLines(a).slice(1).join(', ')}</p>)}
+    <p>{site.footer.entity}</p>
+    <p>{site.footer.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--night); padding-block: 56px 36px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
+  .name { font: 600 24px/1.2 var(--font-heading); color: #fff; }
+  sup { font-size: 0.5em; }
+  nav { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+  .dark nav a { color: #dcd9ee; text-decoration: none; }
+  .dark nav a:hover { color: #fff; text-decoration: underline; }
+  b { color: #fff; }
+  .legal { margin-top: 44px; font-size: 14px; color: #b9b4d0; display: grid; gap: 6px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .grid > :first-child { grid-column: 1 / -1; } }
+</style>

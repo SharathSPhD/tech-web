@@ -1,8 +1,9 @@
 /**
- * The chapters behind the butterfly, shared by the homepage hero and /2026.
+ * What the butterfly leads to: `chapters` open on /2026, `areas` are the
+ * homepage hexagons, each of which flies into a page.
  * x, y and r are in the 720-unit space of the logo artwork, so each hotspot
- * sits on a real hexagon or flower. A link starting with # points at a
- * homepage section and is prefixed with the site base when rendered.
+ * sits on a real hexagon or flower. A link starting with / is a page on this
+ * site and is prefixed with the site base when rendered.
  */
 export interface Chapter {
   id: string;
@@ -373,7 +374,7 @@ export const chapters: Chapter[] = [
         "links": [
           {
             "label": "Where to buy",
-            "href": "#writing"
+            "href": "/publishing/the-proven-word/"
           }
         ]
       },
@@ -399,4 +400,13 @@ export const chapters: Chapter[] = [
       }
     ]
   }
+];
+
+export const areas = [
+  { id: 'products', name: 'Products', href: '/products/', x: 555, y: 155, r: 27, hex: true, color: '#17627a' },
+  { id: 'consulting', name: 'Consulting', href: '/consulting/', x: 189, y: 383, r: 27, hex: true, color: '#17627a' },
+  { id: 'research', name: 'Research', href: '/research/', x: 281, y: 277, r: 29, hex: false, color: '#17627a' },
+  { id: 'open-source', name: 'Open source', href: '/open-source/', x: 516, y: 447, r: 27, hex: true, color: '#17627a' },
+  { id: 'publishing', name: 'Publishing', href: '/publishing/', x: 453, y: 277, r: 29, hex: false, color: '#17627a' },
+  { id: '2026', name: '2026 in flight', href: '/2026/', x: 458, y: 363, r: 29, hex: false, color: '#17627a' },
 ];

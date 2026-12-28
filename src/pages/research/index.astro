@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Talk from '../../components/Talk.astro';
+import { deeptechPublications } from '../../data/research';
+import { papers, themes, works } from '../../data/work';
+import { researchList } from '../../data/seo';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const origin = `${Astro.site?.origin}${base}`;
+---
+
+<Layout
+  title="Research: AI safety, reasoning, world models and control | TechNektar®"
+  description="Papers and open projects from TechNektar on mechanistic interpretability, jailbreak defence, Navya-Nyāya reasoning, small language models, world models and control."
+  path="research/"
+  jsonLd={[researchList(origin)]}
+>
+  <PageHead title="Research" intro="We take ideas from one field and test them in another. Every project here comes with a paper, code or both." area="research" />
+  {themes.map((t, i) => (
+    <section class:list={['band', { tint: i % 2 }]} id={t.id}>
+      <div class="wrap split">
+        <div><h2>{t.name}</h2><p class="lead">{t.intro}</p></div>
+        <div class="rows">
+          {works.filter((w) => w.theme === t.id).map((w) => (
+            <div><h3><a href={`${base}/research/${w.slug}/`}>{w.title}</a></h3><p><b>{w.name}.</b> {w.problem}</p></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="band tint" id="papers">
+    <div class="wrap split">
+      <div><h2>Papers and preprints, 2026</h2><p class="lead">Unless marked as peer-reviewed, these are preprints or manuscripts.</p></div>
+      <ul class="papers">{papers.map((p) => <li><a href={p.href}>{p.title}</a><span>{p.venue}</span></li>)}</ul>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap split">
+      <h2>Earlier papers and a patent</h2>
+      <div>
+        <ul class="papers">{deeptechPublications.items.map((x) => <li><span set:html={x.replace(' — ', ', ')} /></li>)}</ul>
+        <div class="links"><a href={deeptechPublications.scholar.href}>All publications on Google Scholar</a></div>
+      </div>
+    </div>
+  </section>
+  <Talk title="Working on something close to this?" text="We collaborate on research as well as consult." />
+</Layout>
+
+<style>
+  .papers li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .papers a { font-weight: 600; }
+  .papers span { color: var(--soft); }
+</style>

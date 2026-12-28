@@ -10,6 +10,8 @@ export default defineConfig({
   site: process.env.SITE_URL ?? 'https://sharathsphd.github.io',
   base,
   output: 'static',
+  trailingSlash: 'ignore',
+  prefetch: { defaultStrategy: 'hover' },
   build: { inlineStylesheets: 'auto' },
   integrations: [sitemap()],
 });

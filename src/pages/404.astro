@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout title="Page not found | TechNektar®" description="This page has moved or never existed." path="404/" noindex>
+  <PageHead title="This page has flown" intro="The address may have changed when we rebuilt the site.">
+    <a class="btn" href={`${base}/`}>Go to the homepage</a>
+    <a class="btn line" href={`${base}/research/`}>Browse the research</a>
+  </PageHead>
+</Layout>

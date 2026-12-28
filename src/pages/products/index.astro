@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Talk from '../../components/Talk.astro';
+import { products } from '../../data/products';
+import { appEmbeds } from '../../data/media';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout
+  title="Products and live apps: neo-fm, Prabhāsa-Nyāya, Pravrudhi | TechNektar®"
+  description="Products from TechNektar: neo-fm for AI-generated songs, Prabhāsa-Nyāya for Indian criminal law, and Pravrudhi for improving language models. Plus live research apps."
+  path="products/"
+>
+  <PageHead title="Products and live apps" intro="Three products, and a workshop of research apps you can open right now." area="products" />
+  {products.map((p, i) => (
+    <section class:list={['band', { tint: i % 2 }]}>
+      <div class="wrap split">
+        <div>
+          <h2>{p.name}</h2>
+          <p class="lead">{p.title}</p>
+        </div>
+        <div>
+          <p class="intro">{p.intro}</p>
+          <div class="links">
+            <a href={`${base}/products/${p.slug}/`}>More about {p.name}</a>
+            {p.cta.href.startsWith('http') && <a href={p.cta.href}>{p.cta.label}</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="band tint">
+    <div class="wrap split">
+      <div>
+        <h2>Live apps</h2>
+        <p class="lead">Research you can poke at in the browser. Some wake up slowly.</p>
+      </div>
+      <div class="rows">
+        {appEmbeds.map((a) => <div><h3><a href={a.openUrl}>{a.title}</a></h3><p>{a.strap}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <Talk />
+</Layout>
+
+<style>.intro { font-size: 20px; }</style>

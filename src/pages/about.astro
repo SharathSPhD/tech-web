@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import Talk from '../components/Talk.astro';
+import { about } from '../data/about';
+import { deeptechExperience } from '../data/research';
+---
+
+<Layout
+  title="About: an independent research and engineering practice | TechNektar®"
+  description="TechNektar is an independent research and engineering practice based in London and Bengaluru, with experience from space avionics, gas turbines and university research."
+  path="about/"
+>
+  <PageHead title="Cross-pollinating innovation, literally" intro="We carry ideas between fields that rarely meet, and see what grows." area="publishing" />
+  <section class="band">
+    <div class="wrap split">
+      <h2>Who we are</h2>
+      <div class="text">{about.paragraphs.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <div class="wrap split">
+      <h2>Where the experience comes from</h2>
+      <div>
+        <div class="rows">{deeptechExperience.map((e) => <div><h3>{e.title}</h3><p>{e.body}</p></div>)}</div>
+        <ul>{about.institutions.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <Talk />
+</Layout>
+
+<style>
+  .text p { font-size: 20px; }
+  .text p + p { margin-top: 20px; }
+  ul { margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line); font-weight: 600; }
+  li { padding-block: 4px; }
+</style>

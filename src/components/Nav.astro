@@ -1,87 +1,50 @@
 ---
 import { site } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const home = `${base}/`;
-const root = Astro.url.pathname.replace(/\/$/, '') === base ? '' : home;
+const here = Astro.url.pathname.slice(base.length);
 ---
 
-<header class="nav-root">
+<header>
   <div class="wrap bar">
-    <a href={root || '#top'} class="brand">
-      <img src={`${base}/logo.jpg`} alt="TechNektar" width="36" height="36" />
-      <span class="brand-name">{site.name}<sup>®</sup></span>
+    <a href={`${base}/`} class="brand">
+      <img src={`${base}/logo.jpg`} alt="" width="40" height="40" />
+      <span>{site.name}<sup>®</sup></span>
     </a>
-    <nav aria-label="Main">
-      {site.nav.map((item) => <a href={root + item.href}>{item.label}</a>)}
-      <a href={`${home}2026/`}>2026</a>
-      <a href={root + site.cta.href} class="cta">{site.cta.label}</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main">
+      {site.nav.map((n) => <a href={base + n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      <a href={base + site.cta.href} class="cta">{site.cta.label}</a>
     </nav>
   </div>
 </header>
 
+<script>
+  const button = document.querySelector<HTMLButtonElement>('header .menu')!;
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>
+
 <style>
-  .nav-root {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    backdrop-filter: blur(16px);
-    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-    border-bottom: 1px solid var(--color-divider);
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 13px 26px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    text-decoration: none;
-    color: var(--color-text);
-  }
-  .brand img {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center 34%;
-    box-shadow: var(--shadow-sm);
-  }
-  .brand-name {
-    font-family: var(--font-heading);
-    font-size: 20px;
-    letter-spacing: -0.01em;
-  }
-  .brand-name sup {
-    font-size: 9px;
-    color: var(--color-accent);
-    font-family: var(--font-body);
-    font-weight: 700;
-    top: -0.7em;
-    position: relative;
-  }
-  nav {
-    display: flex;
-    gap: 22px;
-    margin-left: auto;
-    font-size: 14px;
-    font-weight: 600;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  nav a {
-    color: var(--color-neutral-700);
-    text-decoration: none;
-  }
-  nav a.cta {
-    background: var(--color-accent);
-    color: #fff;
-    padding: 9px 17px;
-    border-radius: 999px;
-  }
-  @media (max-width: 640px) {
-    nav a:not(.cta) { display: none; }
+  header { position: sticky; top: 0; z-index: 50; background: var(--night); color: #fff; }
+  .bar { display: flex; align-items: center; gap: 24px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; font: 600 20px/1 var(--font-heading); letter-spacing: -0.02em; }
+  .brand img { border-radius: 50%; object-fit: cover; object-position: center 34%; }
+  sup { font-size: 0.5em; }
+  nav { display: flex; align-items: center; gap: clamp(14px, 1.9vw, 26px); margin-left: auto; font-size: 16px; font-weight: 600; }
+  nav a { color: #e4e1f3; text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav a:hover { color: #fff; border-color: var(--teal); }
+  nav a[aria-current] { color: #fff; border-color: var(--gold); }
+  nav .cta { background: var(--gold); color: var(--night); padding: 10px 20px; border: 0; border-radius: 999px; font-weight: 700; }
+  nav .cta:hover { background: #ffe0a8; color: var(--night); }
+  :focus-visible { outline-color: var(--gold); }
+  .menu { display: none; margin-left: auto; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #ffffff99; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+  @media (max-width: 1000px) {
+    .menu { display: block; }
+    nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 24px 26px; background: var(--night); font-size: 19px; }
+    .menu[aria-expanded='true'] + nav { display: flex; }
+    nav .cta { text-align: center; margin-top: 14px; }
+    nav a { align-self: start; }
+    nav .cta { align-self: stretch; }
   }
 </style>

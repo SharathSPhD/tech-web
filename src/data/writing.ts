@@ -60,7 +60,7 @@ export const writing = {
     title: 'The Proven Word',
     spineTitle: 'The Proven Word',
     spineSub: 'VĀKYA-VALLARĪ',
-    body: "Vākya-Vallarī — a living, machine-verified edition of Bhartṛhari's Vākyapadīya: all 1,796 kārikās, each accepted reading proved against its contract by a Lean 4 kernel.",
+    body: "A living, machine-verified edition of Bhartṛhari’s Vākyapadīya: all 1,796 verses, each accepted reading checked against its contract by the Lean 4 proof checker.",
     stores: [
       { label: 'Amazon India ↗', href: 'https://amzn.in/d/08HfhCOr' },
       { label: 'Amazon UK/EU ↗', href: 'https://amzn.eu/d/028wJCMp' },

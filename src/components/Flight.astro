@@ -1,5 +1,5 @@
 ---
-import { chapters } from '../data/flight';
+import { areas, chapters as stories } from '../data/flight';
 
 interface Props {
   /** home: words beside the butterfly. year: words above it. */
@@ -7,17 +7,29 @@ interface Props {
 }
 const { variant } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const url = (href: string) => (href.startsWith('#') ? `${base}/${href}` : href);
-const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r, hex }));
+const url = (href: string) => (href.startsWith('/') ? base + href : href);
+const chapters = variant === 'year' ? stories : [];
+const spots =
+  variant === 'home'
+    ? areas.map((a) => ({ ...a, href: url(a.href) }))
+    : stories.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r, hex }));
 ---
 
-<section id="top" class:list={['flight', variant]} data-flight data-art={`${base}/flight`}>
+<section id="top" class:list={['flight', 'dark', variant]} data-flight data-art={`${base}/flight`}>
   <canvas aria-hidden="true"></canvas>
   <div class="front" data-front>
     <div class="words"><slot /></div>
     <div class="stage" data-stage role="img" aria-label="The TechNektar butterfly, its wings made of circuits, hexagons and flowers"></div>
     <nav class="spots" aria-label="Explore the work">
-      {chapters.map((c, i) => <button type="button" data-go={i}>{c.name}</button>)}
+      {
+        spots.map((c, i) =>
+          'href' in c ? (
+            <a href={c.href} data-go={i} data-astro-prefetch>{c.name}</a>
+          ) : (
+            <button type="button" data-go={i}>{c.name}</button>
+          )
+        )
+      }
     </nav>
   </div>
   <div class="tip" data-tip hidden></div>
@@ -71,14 +83,11 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
 
 <style>
   .flight {
-    --night: #140b24;
-    --teal: #5fd4ea;
-    --gold: #f6cf8a;
     position: relative;
     overflow: hidden;
     background: radial-gradient(ellipse at 60% 45%, #1d3a5c, #1c1038 50%, var(--night) 80%);
     color: #fff;
-    scroll-margin-top: 66px;
+    scroll-margin-top: 72px;
   }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .front { position: relative; pointer-events: none; display: grid; }
@@ -86,7 +95,7 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
   .stage { min-height: 0; }
 
   .home .front {
-    min-height: max(640px, calc(100svh - 67px));
+    min-height: max(640px, calc(100svh - 72px));
     grid-template: 1fr auto / minmax(0, 0.8fr) minmax(0, 1fr);
     max-width: 1320px;
     margin: 0 auto;
@@ -96,13 +105,16 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
   .home .words { align-self: center; }
   .home .spots { grid-column: 1 / -1; }
 
-  .year .front { height: max(640px, calc(100svh - 67px)); grid-template-rows: auto 1fr auto; }
+  .year .front { height: max(640px, calc(100svh - 72px)); grid-template-rows: auto 1fr auto; }
   .year .words { text-align: center; padding: 26px 20px 34px; margin-bottom: -10px; background: linear-gradient(var(--night) 45%, transparent); }
 
   .spots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 14px 22px; }
-  .spots button {
+  .spots button, .spots a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
     font: 600 15px/1 var(--font-body);
-    color: #fff;
+    color: #fff !important;
     min-height: 44px;
     padding: 0 18px;
     border-radius: 999px;
@@ -110,7 +122,7 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
     background: color-mix(in srgb, var(--night) 82%, transparent);
     cursor: pointer;
   }
-  .spots button:hover { background: var(--teal); color: var(--night); }
+  .spots button:hover, .spots a:hover { background: var(--teal); color: var(--night) !important; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
   .tip {
@@ -127,7 +139,7 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
     border-radius: 999px;
   }
 
-  .cell { position: absolute; inset: 0; overflow: auto; visibility: hidden; background: var(--night); }
+  .cell { position: absolute; inset: 0; overflow: auto; visibility: hidden; background: radial-gradient(circle at 75% 45%, var(--glow, var(--night)), #1c1038 60%, var(--night)); }
   article { min-height: 100%; background: radial-gradient(circle at 50% 35%, var(--glow), #1c1038 60%, var(--night)); }
   .bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 14px 16px; }
   .bar button {
@@ -142,7 +154,7 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
   }
   .inner { max-width: 1080px; margin: 0 auto; padding: 16px 22px 64px; }
   h2 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.08; margin: 0; color: #fff; text-wrap: balance; }
-  h3 { font-family: var(--font-body); font-weight: 700; font-size: 21px; line-height: 1.25; margin: 0; color: #fff; }
+  h3 { font-size: 21px; line-height: 1.25; margin: 0; color: #fff; }
   .intro { font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: #dcd9ee; max-width: 38em; margin: 16px 0 0; }
   .items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px 44px; margin-top: 38px; }
   .items p { color: #dcd9ee; line-height: 1.55; margin: 6px 0 0; }
@@ -163,6 +175,9 @@ const spots = chapters.map(({ id, name, x, y, r, hex }) => ({ id, name, x, y, r,
 
   @media (max-width: 860px) {
     .home .front { grid-template: auto minmax(330px, 92vw) auto / minmax(0, 1fr); padding-top: 34px; min-height: 0; }
-    .spots button { padding: 0 14px; font-size: 14px; }
+    .spots button, .spots a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none; padding: 0 14px; font-size: 14px; }
   }
 </style>
