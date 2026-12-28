@@ -3,6 +3,7 @@ import { addressLines, site } from '../src/data/site';
 import { pillars, deeptechPublications, deeptechExperience } from '../src/data/research';
 import { practice, services, about } from '../src/data/pillars';
 import { writing } from '../src/data/writing';
+import { chapters } from '../src/data/flight';
 import { appEmbeds, reads, stats, talks, videos } from '../src/data/media';
 
 const allProjects = pillars.flatMap((p) => p.themes.flatMap((t) => t.projects));
@@ -69,6 +70,20 @@ describe('site config', () => {
   });
 });
 
+describe('butterfly chapters', () => {
+  const links = chapters.flatMap((c) => [
+    ...(c.cta ? [c.cta.href] : []),
+    ...c.items.flatMap((i) => i.links.map((l) => l.href)),
+  ]);
+  it('have unique ids and valid links', () => {
+    expect(new Set(chapters.map((c) => c.id)).size).toBe(chapters.length);
+    for (const href of links) expect(href).toMatch(/^(https:\/\/|#[a-z]+$)/);
+  });
+  it('name no client and link no client repository', () => {
+    expect(JSON.stringify(chapters)).not.toMatch(/axis ?meru|eastnets|nyaya-verify|prabhasa-samskrutam/i);
+  });
+});
+
 describe('research projects', () => {
   it('exist across three pillars', () => {
     expect(pillars).toHaveLength(3);
@@ -123,7 +138,7 @@ describe('research projects', () => {
   });
   it('prabhasa-babylm shows the leaderboard rank', () => {
     const p = allProjects.find((x) => x.slug === 'prabhasa-babylm')!;
-    expect(p.blurb).toContain('#2');
+    expect(p.blurb).toContain('3rd');
     expect(p.figure).toContain('babylm-leaderboard');
   });
   it('founder name never appears in site copy', () => {

@@ -11,6 +11,26 @@ test('page renders all major sections', async ({ page }) => {
   }
 });
 
+test('butterfly: a chapter opens, and going back restores the hero', async ({ page }) => {
+  await page.goto('./2026/');
+  const hero = page.locator('[data-flight][data-ready]');
+  await expect(hero).toBeVisible();
+  await page.getByRole('button', { name: 'neo-fm', exact: true }).click();
+  await expect(page).toHaveURL(/#neo-fm$/);
+  await expect(page.getByRole('heading', { name: 'Make a wish. It becomes a song.' })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('[data-cell]')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('2026 page has its own title, film and link previews', async ({ page }) => {
+  await page.goto('./2026/#reasoning');
+  await expect(page.getByRole('heading', { name: 'Old logic, new models' })).toBeVisible();
+  await expect(page).toHaveTitle(/took flight/);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/2026\/$/);
+  await expect(page.locator('video')).toHaveAttribute('src', /film\.mp4$/);
+});
+
 test('research pillars and key projects render', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: /Artificial Intelligence/ })).toBeVisible();

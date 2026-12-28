@@ -157,8 +157,8 @@ export const pillars: Pillar[] = [
             kicker: 'prabhāsa-babylm · BabyLM 2026',
             title: 'A foundation model, built from scratch',
             blurb:
-              'Pāṇinian Structured pretraining for small LAnguage Models: grammar-generated Sanskrit with gold parses, then real Sanskrit + English. Ranked #2 overall on the BabyLM 2026 strict-track leaderboard.',
-            metrics: [{ value: '#2 overall', note: 'strict track', tone: 'good' }],
+              'Pāṇinian Structured pretraining for small LAnguage Models: grammar-generated Sanskrit with gold parses, then real Sanskrit + English. Ranked 3rd on the BabyLM 2026 Strict track.',
+            metrics: [{ value: '3rd', note: 'Strict track', tone: 'good' }],
             links: [
               { label: 'GitHub ↗', href: 'https://github.com/SharathSPhD/prabhasa-babylm' },
               {

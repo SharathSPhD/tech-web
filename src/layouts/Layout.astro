@@ -3,11 +3,22 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import { buildJsonLd } from '../data/seo';
 
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path under the site root, with a trailing slash. */
+  path?: string;
+  /** Link-preview picture, 1200 by 630, relative to the site root. */
+  image?: string;
+  /** Replaces the homepage structured data on other pages. */
+  jsonLd?: object;
+}
+const { title = site.title, description = site.description, path = '', image } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const origin = `${Astro.site?.origin ?? 'https://www.technektar.com'}${base}`;
-const ogImage = `${origin}/logo.jpg`;
-const canonical = `${origin}/`;
-const jsonLd = buildJsonLd(origin);
+const ogImage = `${origin}/${image ?? 'logo.jpg'}`;
+const canonical = `${origin}/${path}`;
+const jsonLd = Astro.props.jsonLd ?? buildJsonLd(origin);
 ---
 
 <!doctype html>
@@ -15,8 +26,8 @@ const jsonLd = buildJsonLd(origin);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.title}</title>
-    <meta name="description" content={site.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/jpeg" href={`${base}/logo.jpg`} />
 
@@ -34,15 +45,17 @@ const jsonLd = buildJsonLd(origin);
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={site.title} />
-    <meta property="og:description" content={site.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
     <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={site.title} />
-    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
