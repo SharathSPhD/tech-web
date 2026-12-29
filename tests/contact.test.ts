@@ -31,6 +31,10 @@ describe('contact function', () => {
     expect(res.status).toBe(400);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(pages);
   });
+  it('accepts the portfolio site', async () => {
+    const res = await call('POST', 'https://www.technektar.dev', message);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://www.technektar.dev');
+  });
   it('gives no access to other sites', async () => {
     const res = await call('OPTIONS', 'https://example.com');
     expect(res.headers.get('Access-Control-Allow-Origin')).toBeNull();

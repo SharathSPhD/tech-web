@@ -5,16 +5,17 @@
 export const config = { runtime: 'edge' };
 
 const TO = 'info@technektar.com';
-// GitHub Pages cannot run functions, so the founder's portfolio and the Pages
-// copy of this site (one origin) post here too.
-const PAGES_ORIGIN = 'https://sharathsphd.github.io';
+// Sites without a mail service of their own that post here too: the founder's
+// portfolio, and GitHub Pages (which also hosts a copy of this site).
+const ALLOWED_ORIGINS = ['https://www.technektar.dev', 'https://sharathsphd.github.io'];
 const FROM = process.env.CONTACT_FROM ?? 'TechNektar Website <noreply@technektar.com>';
 
 export default async function handler(req: Request): Promise<Response> {
   const res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await send(req);
   res.headers.set('Vary', 'Origin');
-  if (req.headers.get('Origin') === PAGES_ORIGIN) {
-    res.headers.set('Access-Control-Allow-Origin', PAGES_ORIGIN);
+  const origin = req.headers.get('Origin') ?? '';
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.headers.set('Access-Control-Allow-Origin', origin);
     res.headers.set('Access-Control-Allow-Methods', 'POST');
     res.headers.set('Access-Control-Allow-Headers', 'Content-Type');
   }
