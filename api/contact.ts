@@ -5,9 +5,23 @@
 export const config = { runtime: 'edge' };
 
 const TO = 'info@technektar.com';
+// GitHub Pages cannot run functions, so the founder's portfolio and the Pages
+// copy of this site (one origin) post here too.
+const PAGES_ORIGIN = 'https://sharathsphd.github.io';
 const FROM = process.env.CONTACT_FROM ?? 'TechNektar Website <noreply@technektar.com>';
 
 export default async function handler(req: Request): Promise<Response> {
+  const res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await send(req);
+  res.headers.set('Vary', 'Origin');
+  if (req.headers.get('Origin') === PAGES_ORIGIN) {
+    res.headers.set('Access-Control-Allow-Origin', PAGES_ORIGIN);
+    res.headers.set('Access-Control-Allow-Methods', 'POST');
+    res.headers.set('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  return res;
+}
+
+async function send(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
     return json({ error: 'method not allowed' }, 405);
   }
