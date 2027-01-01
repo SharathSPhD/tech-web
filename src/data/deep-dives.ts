@@ -16,22 +16,25 @@ export const researchDives: Record<string, DeepDive> = {
         'Mechanistic interpretability tries to explain a neural network by its internal parts. A circuit is a small set of those parts that together produce one behaviour, such as working out which name completes a sentence.',
         'Tools such as transcoders break a model’s activity into features that people can often read. An attribution graph then estimates how those features influence each other and the final answer. The graph is a map of suspects. To know which features matter, you have to change one and see whether the answer moves.',
       ] },
-      { heading: 'Why use active inference to choose the next test?', text: [
-        'Each intervention costs a run of the model, and a graph can hold thousands of candidates. Active inference treats the search as a decision under uncertainty. The agent holds beliefs about which features matter, scores each possible test by how much it should teach and how much effect it should have, runs the best one, and updates its beliefs.',
-        'The effect is measured as the KL divergence between the model’s answer before and after the change. We compare the agent with random choice, and with an oracle that already knows the best order.',
+      { heading: 'Why borrow a theory of the brain?', text: [
+        'Each test costs a run of the model, and one prompt can raise hundreds of candidates. Neuroscience has a similar puzzle: where should the eye look next to learn the most about a scene? Active inference answers it by weighing what an action would teach against the goal it serves.',
+        'The agent applies that to a language model. It holds beliefs about each feature’s importance, its place in the layers and its influence. At every step it picks both a feature and a kind of test: switch it off, swap it, or turn it up. Then it updates its beliefs, including its picture of how tests behave.',
+        'The effect is measured as the KL divergence between the model’s answer before and after. We score the agent against an oracle that already knows the best choices, with 20 tests per prompt.',
+      ] },
+      { heading: 'Does steering a feature prove you have found the cause?', text: [
+        'Not by itself, and this may be the most useful result. Turning chosen features up tenfold changed the prediction in 11 of 50 trials on Gemma-2-2B. Doing the same to random active features changed it in 8 of 50. The difference is not significant.',
+        'Part of what looks like precise control is the effect of turning almost anything up. Studies that use steering as evidence need a random control beside it.',
       ] },
     ],
-    table: { caption: 'Agent compared with random search', head: ['Test', 'Model', 'Against random', 'Share of oracle'], rows: [
-      ['Indirect object identification, 5 prompts', 'Gemma-2-2B', '+16.3%', '58.3%'],
-      ['Indirect object identification, 5 prompts', 'Llama-3.2-1B', '−25.4%', '37.5%'],
-      ['Multi-step reasoning, 3 prompts', 'Gemma-2-2B', '+30.4%', '73.3%'],
-      ['Multi-step reasoning, 3 prompts', 'Llama-3.2-1B', '−88.8%', '6.5%'],
+    table: { caption: 'Share of the ideal score reached in 20 tests', head: ['Task', 'Model', 'Agent', 'Random', 'Attribution ranking'], rows: [
+      ['Indirect object identification', 'Gemma-2-2B', '82.0%', '57.1%', '91.9%'],
+      ['Indirect object identification', 'Llama-3.2-1B', '52.1%', '48.4%', '95.2%'],
     ] },
-    limits: ['The prompt sets are small, and the gain on Gemma-2-2B is not statistically significant (p = 0.27).', 'The method did worse than random on Llama-3.2-1B, so check it on your own model before relying on it.', 'Steering changed the prediction in 17 of 100 trials at ten times the normal feature strength. That shows cause, at a strength a model would not normally reach.'],
+    limits: ['A plain ranking by attribution score is a strong baseline, and the agent does not consistently beat it.', 'The gain over random choice is significant on Gemma-2-2B (p = 0.031, five prompts) and not on Llama-3.2-1B.', 'On multi-step reasoning the agent reached 73.0% on Gemma-2-2B and only 9.3% on Llama-3.2-1B. Splitting the layers more finely raised the second figure to 37.8%.', 'It chooses which tests to run. It does not map whole circuits.'],
     faqs: [
-      { q: 'Can I run Active Circuit Discovery myself?', a: 'Yes. The code is open under the MIT licence and the notebooks run on a free Google Colab GPU. A card with about 8 GB of memory is enough.' },
+      { q: 'Can I run Active Circuit Discovery myself?', a: 'Yes. The code is open under the MIT licence and the notebooks run on a free Google Colab GPU.' },
       { q: 'What is an attribution graph?', a: 'It is an estimate of how much each internal feature of a language model contributed to an answer, drawn as a network. It suggests what to test, and interventions confirm or reject it.' },
-      { q: 'What is this useful for in practice?', a: 'It helps when you need to explain or debug a specific behaviour in a model you run, and cannot afford to test every internal feature.' },
+      { q: 'Where should I start reading?', a: 'The interactive essay explains the idea from the beginning and lets you step through a real run. The University of York post tells the story in four minutes, and the Symmetry paper has the full method and results.' },
     ],
   },
   'refusal-symmetry': {
@@ -42,7 +45,7 @@ export const researchDives: Record<string, DeepDive> = {
       ] },
       { heading: 'What does “broken refusal” mean?', text: [
         'A jailbreak does not have to remove what a model knows about harm. It only has to stop the refusal signal from forming or from taking effect. We describe this as a broken symmetry: a model that could go either way is tipped to one side. The phrase is an interpretation, and the measurements stand without it.',
-        'The signal inside and the behaviour outside can also come apart. In our tests, prompt injection collapsed the internal refusal signature without always capturing what the model went on to do.',
+        'The signal inside and the behaviour outside can also come apart. In our tests, prompt injection cut the internal refusal signal by 34% in Gemma and 45% in Qwen, yet it took over the model’s behaviour in only 1% to 2.4% of cases.',
       ] },
       { heading: 'Does it work the same way in every model?', text: [
         'The core does. Removing one direction breaks refusal in both Gemma-2-2B and Qwen2.5-3B, and adding one direction restores it once the dose is set for that model. An early result suggested the two families differed here. A full sweep of doses showed the difference came from using one fixed dose.',
@@ -135,7 +138,7 @@ export const researchDives: Record<string, DeepDive> = {
         'The design takes its vocabulary from Pratyabhijñā, a school of Kashmir Śaiva philosophy concerned with recognition.',
       ] },
       { heading: 'What worked and what did not', text: [
-        'Inside the world model the results are strong. The active-inference planner earned 29.7 times the mean reward of a REINFORCE baseline. The three-level version beat a one-level version by 23.6 times, though two of those runs ended early. Memory improved completion of hidden states by 1.3 times.',
+        'Inside the world model the results are strong. The active-inference planner earned 29.7 times the mean reward of a REINFORCE baseline. The three-level version scored 23.6 times better than a one-level version on the model’s own training measure, though two of those runs ended early. Memory improved completion of hidden states by 1.3 times.',
         'The test that matters most to a reader came back negative. When the bridge was switched on, an automatic scorer rated the text lower than text from the same language model without it (effect size g = −0.47).',
       ] },
     ],
@@ -177,20 +180,20 @@ export const researchDives: Record<string, DeepDive> = {
     sections: [
       { heading: 'What is inverse aerofoil design?', text: [
         'Ordinary analysis starts from a shape and works out the pressure around it. Inverse design goes the other way. The engineer knows the pressure distribution they want, perhaps to delay separation or spread the load, and needs the shape that produces it.',
-        'The usual route is an optimiser wrapped around a flow solver: change the shape, solve, compare, repeat. That can take hundreds of solves, and the trade-off between goals hides in penalty weights.',
+        'The usual route is an optimiser wrapped around a flow solver: change the shape, solve, compare, repeat. Each step costs a fresh flow solution, and the trade-off between goals hides in penalty weights.',
       ] },
       { heading: 'How does CINS avoid the optimiser?', text: [
         'It describes the aerofoil (or airfoil) with the Class-Shape Transformation, a standard parameterisation in which the surface is linear in its coefficients. Those coefficients join the unknowns of the flow solver, so one Newton iteration updates the flow and the shape together.',
         'Design limits become equations of their own. Leading-edge radius, trailing-edge angle and cross-sectional area are met exactly, not traded against the pressure target. The flow solver underneath is mfoil, an open viscous-inviscid code by Krzysztof Fidkowski.',
       ] },
       { heading: 'How was it checked?', text: [
-        'The main test is a round trip. Take a known aerofoil, compute its pressure distribution, hand CINS only the pressure, and see whether the original comes back. It does, to within 2.75 × 10⁻¹¹ in six iterations. The method was then run on panels of NACA and UIUC aerofoils.',
+        'The main test is a round trip. Take a known aerofoil, compute its pressure distribution, hand CINS only the pressure, and see whether the original comes back. It does, to within 2.75 × 10⁻¹¹ in six iterations. It also recovered all 18 usable sections in a NACA panel, and all 83 sections that converged out of 117 from the UIUC database.',
         'Before solving, a separate check asks whether the requested pressure is physically possible. Many targets drawn by hand are not.',
       ] },
     ],
-    limits: ['Current results cover single aerofoils in two dimensions. Turbine and compressor cascades are the next stage.', 'The round-trip test uses a target that is known to be reachable. Real targets may have no exact solution.', 'The answer is as good as the flow model underneath, which is a fast engineering method and not a full CFD simulation.'],
+    limits: ['On the UIUC panel, 34 of 117 sections did not converge, and the run missed its target for iteration count.', 'Current results cover single aerofoils in two dimensions. Turbine and compressor cascades are the next stage.', 'The round-trip test uses a target that is known to be reachable. Real targets may have no exact solution.', 'The answer is as good as the flow model underneath, which is a fast engineering method and not a full CFD simulation.'],
     faqs: [
-      { q: 'Is CINS faster than optimisation?', a: 'It needs far fewer flow solutions: typically 5 to 15 Newton iterations in place of hundreds of separate solves.' },
+      { q: 'Is CINS faster than optimisation?', a: 'Yes, by a useful but modest amount. Against a well-tuned optimiser it needed 3.1 to 8.1 times fewer flow solutions and about 3.4 times less computing time.' },
       { q: 'Can I try it without installing anything?', a: 'Yes. The live app runs analysis and inverse design in the browser. The code is open under the MIT licence.' },
       { q: 'When is an optimiser still the better choice?', a: 'When you have several operating points, or goals that cannot be written as a target pressure plus firm limits.' },
     ],
