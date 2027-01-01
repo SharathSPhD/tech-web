@@ -133,6 +133,10 @@ export const reads: { outlet: string; kicker: string; href: string; items: Artic
     href: 'https://medium.com/@sharath.ai.colab',
     items: [
       {
+        title: 'A jailbreak can move the signal without moving the model',
+        href: 'https://medium.com/@sharath.ai.colab/a-jailbreak-can-move-the-signal-without-moving-the-model-7e731b8eb4a0',
+      },
+      {
         title: 'DreamPrice: An AI That Learns to Price by Dreaming',
         href: 'https://medium.com/@sharath.ai.colab/dreamprice-an-ai-that-learns-to-price-by-dreaming-e9b1e99eea0d',
       },
@@ -165,6 +169,10 @@ export const reads: { outlet: string; kicker: string; href: string; items: Artic
     kicker: 'TechNektar newsletter · text + podcast',
     href: 'https://technektar.substack.com/',
     items: [
+      {
+        title: 'Steering a feature is not proof that you understand it',
+        href: 'https://technektar.substack.com/p/steering-a-feature-is-not-proof-that',
+      },
       {
         title: 'Teaching an AI to Run a Power Plant: Inside sCO2RL',
         href: 'https://technektar.substack.com/p/teaching-an-ai-to-run-a-power-plant',
