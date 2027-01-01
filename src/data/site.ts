@@ -44,7 +44,7 @@ export const site = {
   social: [
     { label: 'GitHub', href: 'https://github.com/SharathSPhD' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/company/technektar' },
-    { label: 'X', href: 'https://x.com/Dr_SharathS' },
+    { label: 'X', href: 'https://x.com/TechNektar' },
     { label: 'Scholar', href: 'https://scholar.google.com/citations?user=dcyu5ucAAAAJ&hl=en' },
     { label: 'Substack', href: 'https://technektar.substack.com/' },
     { label: 'YouTube', href: 'https://www.youtube.com/playlist?list=PLDVuUgaLkOL1O58tGrO9MZ0RCqO3fxq43' },
