@@ -6,8 +6,18 @@ export interface DeepDive {
   sections: { heading: string; text: string[] }[];
   table?: { caption: string; head: string[]; rows: string[][] };
   limits?: string[];
+  background?: { text: string; links: { label: string; href: string }[] };
   faqs: { q: string; a: string }[];
 }
+
+/** Earlier academic work that the supercritical CO₂ practice grew out of. */
+const co2Background = {
+  text: 'This work builds on our founder’s postdoctoral research at City, University of London, on recovering industrial waste heat with supercritical CO₂. One result was the design of a blowdown test rig to study condensation in CO₂ compressors, where the gas can briefly turn to liquid at the blade’s leading edge.',
+  links: [
+    { label: 'Read the 2022 test-rig paper', href: 'https://sco2symposium.com/proceedings2022/186-paper.pdf' },
+    { label: 'See the UK-funded waste-heat project', href: 'https://isopco2.eu/2023/03/01/scotwhor-industrial-waste-heat-recovery-using-supercritical-carbon-dioxide-cycles/' },
+  ],
+};
 
 export const researchDives: Record<string, DeepDive> = {
   'active-circuit-discovery': {
@@ -170,6 +180,7 @@ export const researchDives: Record<string, DeepDive> = {
       ['Furnace transients, load rejection, cold start, emergency trip', 'PID is better'],
     ] },
     limits: ['All results are in simulation. Nothing here has run on a physical plant.', 'The score is the cumulative training reward, which combines several goals. It is not a 30% gain in efficiency or power.', 'Severe transients each had under 5% of the training steps, which is the likely reason PID won there.'],
+    background: co2Background,
     faqs: [
       { q: 'Could reinforcement learning replace PID control in a power plant?', a: 'Not on this evidence. A sensible route is to keep PID for start-up, trips and protection, and use a learned controller within tested limits during normal running.' },
       { q: 'Why train on a digital twin?', a: 'Learning needs millions of trials, including bad ones. A digital twin makes those safe and fast.' },
@@ -236,6 +247,7 @@ export const serviceDives: Record<string, DeepDive> = {
         'We also say where it loses. In our own power-cycle study a learned controller beat PID in normal running, and PID was better in severe transients.',
       ] },
     ],
+    background: co2Background,
     faqs: [
       { q: 'What does a turbomachinery consultant do?', a: 'They help you design, analyse or fix rotating machines such as turbines, compressors and pumps. That can mean blade and cycle design, reviewing a supplier’s numbers, planning a test, or finding the cause of a performance or reliability problem.' },
       { q: 'Can you review a design made by someone else?', a: 'Yes. An independent review is a common first step and can be as short as two days.' },

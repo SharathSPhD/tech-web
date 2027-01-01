@@ -19,6 +19,7 @@ const { dive, tint = false } = Astro.props;
       </div>
     )}
     {dive.limits && <div class="part"><h2>Limits to keep in mind</h2><ul>{dive.limits.map((l) => <li>{l}</li>)}</ul></div>}
+    {dive.background && <div class="part"><h2>Where this comes from</h2><p>{dive.background.text}</p><p class="sources">{dive.background.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</p></div>}
   </div>
 </section>
 <section class:list={['band', { tint: !tint }]}>
@@ -35,6 +36,7 @@ const { dive, tint = false } = Astro.props;
   .part p { margin-top: 14px; }
   .part li { padding-left: 24px; position: relative; margin-top: 12px; }
   .part li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 11px; height: 11px; background: var(--deep-teal); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+  .sources { display: flex; flex-wrap: wrap; gap: 10px 26px; }
   .scroll { overflow-x: auto; margin-top: 18px; }
   table { border-collapse: collapse; width: 100%; font-size: 17px; }
   th, td { text-align: left; padding: 11px 18px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
