@@ -4,17 +4,20 @@ import PageHead from '../../components/PageHead.astro';
 import Talk from '../../components/Talk.astro';
 import { services } from '../../data/services';
 import { works } from '../../data/work';
-import { workNode } from '../../data/seo';
+import { faqPage, workNode } from '../../data/seo';
+import DeepDive from '../../components/DeepDive.astro';
+import { researchDives } from '../../data/deep-dives';
 export const getStaticPaths = () => works.map((w) => ({ params: { slug: w.slug }, props: { w } }));
 const { w } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const origin = `${Astro.site?.origin}${base}`;
 const path = `research/${w.slug}/`;
 const [first, ...rest] = w.links;
+const dive = researchDives[w.slug];
 const service = services.find((s) => s.slug === w.service)!;
 ---
 
-<Layout title={`${w.seoTitle} | TechNektar®`} description={w.description} path={path} trail={[['Research', 'research/']]} jsonLd={[workNode(w, origin)]}>
+<Layout title={`${w.seoTitle} | TechNektar®`} description={w.description} path={path} trail={[['Research', 'research/']]} jsonLd={[workNode(w, origin), ...(dive ? [faqPage(dive.faqs)] : [])]}>
   <PageHead title={w.title} intro={w.description} area="research" trail={[['Research', 'research/']]}>
     <a class="btn" href={first!.href}>{first!.label}</a>
   </PageHead>
@@ -35,6 +38,7 @@ const service = services.find((s) => s.slug === w.service)!;
       </div>
     </div>
   </article>
+  {dive && <DeepDive dive={dive} tint />}
   <section class="band tint">
     <div class="wrap split">
       <h2>Related work</h2>

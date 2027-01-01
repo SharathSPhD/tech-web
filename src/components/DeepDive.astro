@@ -1,0 +1,41 @@
+---
+import type { DeepDive } from '../data/deep-dives';
+interface Props { dive: DeepDive; tint?: boolean }
+const { dive, tint = false } = Astro.props;
+---
+
+<section class:list={['band', { tint }]}>
+  <div class="wrap dive">
+    {dive.sections.map((s) => <div class="part"><h2>{s.heading}</h2>{s.text.map((t) => <p>{t}</p>)}</div>)}
+    {dive.table && (
+      <div class="part">
+        <h2>{dive.table.caption}</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label={dive.table.caption}>
+          <table>
+            <thead><tr>{dive.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{dive.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    )}
+    {dive.limits && <div class="part"><h2>Limits to keep in mind</h2><ul>{dive.limits.map((l) => <li>{l}</li>)}</ul></div>}
+  </div>
+</section>
+<section class:list={['band', { tint: !tint }]}>
+  <div class="wrap split">
+    <h2>Common questions</h2>
+    <div class="rows">{dive.faqs.map((f) => <div><h3>{f.q}</h3><p>{f.a}</p></div>)}</div>
+  </div>
+</section>
+
+<style>
+  .part { max-width: 46em; font-size: 19px; }
+  .part + .part { margin-top: 48px; }
+  .part h2 { font-size: clamp(25px, 2.6vw, 34px); }
+  .part p { margin-top: 14px; }
+  .part li { padding-left: 24px; position: relative; margin-top: 12px; }
+  .part li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 11px; height: 11px; background: var(--deep-teal); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+  .scroll { overflow-x: auto; margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th, td { text-align: left; padding: 11px 18px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+</style>

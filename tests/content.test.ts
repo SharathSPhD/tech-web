@@ -6,12 +6,13 @@ import { products } from '../src/data/products';
 import { repos } from '../src/data/repos';
 import { faqs, services, servicesIntro } from '../src/data/services';
 import { papers, themes, works } from '../src/data/work';
+import { researchDives, serviceDives } from '../src/data/deep-dives';
 import { writing } from '../src/data/writing';
 import { areas, chapters } from '../src/data/flight';
 import { appEmbeds, reads, stats, talks, videos } from '../src/data/media';
 
 /** Every word we wrote for the pages, for the checks on wording. */
-const copy = JSON.stringify([caseStudies, deeptechExperience, about, products, repos, faqs, services, servicesIntro, works, themes, site.hero]);
+const copy = JSON.stringify([caseStudies, deeptechExperience, about, products, repos, faqs, services, servicesIntro, works, themes, site.hero, researchDives, serviceDives]);
 
 const externalLinks: string[] = [
   ...site.social.map((s) => s.href),
@@ -93,6 +94,14 @@ describe('research projects', () => {
   it('counts match the 2026 roundup', () => {
     expect(papers).toHaveLength(12);
     expect(repos).toHaveLength(32);
+  });
+  it('long reads belong to real pages and carry questions', () => {
+    for (const s of Object.keys(researchDives)) expect(works.map((w) => w.slug)).toContain(s);
+    for (const s of Object.keys(serviceDives)) expect(services.map((x) => x.slug)).toContain(s);
+    for (const d of [...Object.values(researchDives), ...Object.values(serviceDives)]) {
+      for (const f of d.faqs) expect(f.q.endsWith('?'), f.q).toBe(true);
+      for (const r of d.table?.rows ?? []) expect(r).toHaveLength(d.table!.head.length);
+    }
   });
   it('search descriptions fit in a result', () => {
     for (const x of [...works, ...products, ...services]) {

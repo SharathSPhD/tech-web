@@ -1,9 +1,9 @@
 export const site = {
   name: 'TechNektar',
   tagline: 'Cross-Pollinating Innovation',
-  title: 'TechNektar® | AI, deep-tech and fintech research consultancy',
+  title: 'TechNektar® | AI and deep-tech research consultancy',
   description:
-    'TechNektar® is an independent research and engineering consultancy in AI, deep-tech and fintech, and the maker of neo-fm. Based in London and Bengaluru, working worldwide.',
+    'TechNektar® is an independent research and engineering consultancy in AI safety, interpretability, fine-tuning, turbomachinery and control. Based in London and Bengaluru, working worldwide.',
   email: 'info@technektar.com',
   nav: [
     { label: 'Products', href: '/products/' },
@@ -16,7 +16,7 @@ export const site = {
   cta: { label: 'Book a conversation', href: '/contact/' },
   hero: {
     heading: 'Where frontier research becomes product',
-    sub: 'TechNektar® carries ideas between fields that rarely meet. We consult in AI, deep-tech engineering and fintech, and we build products of our own.',
+    sub: 'TechNektar® carries ideas between fields that rarely meet. We consult in AI and deep-tech engineering, publish our research, and build products of our own.',
   },
   expertise: ['Artificial intelligence', 'Mechanistic interpretability', 'Fine-tuning', 'Foundation models', 'AI safety', 'Aerodynamics', 'Turbomachinery', 'Supercritical CO₂ power cycles', 'Digital twins', 'Reinforcement-learning control', 'Predictive maintenance', 'Causal inference', 'World models'],
   // Modelled as fields, not display strings: the footer lines and the

@@ -6,15 +6,18 @@ import Talk from '../../components/Talk.astro';
 import { deeptechExperience } from '../../data/research';
 import { services } from '../../data/services';
 import { works } from '../../data/work';
-import { serviceNode } from '../../data/seo';
+import { faqPage, serviceNode } from '../../data/seo';
+import DeepDive from '../../components/DeepDive.astro';
+import { serviceDives } from '../../data/deep-dives';
 export const getStaticPaths = () => services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 const { s } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dive = serviceDives[s.slug];
 const proof = works.filter((w) => w.service === s.slug);
 const path = `consulting/${s.slug}/`;
 ---
 
-<Layout title={`${s.seoTitle} | TechNektar®`} description={s.description} path={path} trail={[['Consulting', 'consulting/']]} jsonLd={[serviceNode(s, path)]}>
+<Layout title={`${s.seoTitle} | TechNektar®`} description={s.description} path={path} trail={[['Consulting', 'consulting/']]} jsonLd={[serviceNode(s, path), ...(dive ? [faqPage(dive.faqs)] : [])]}>
   <PageHead title={s.title} intro={s.intro} area="consulting" trail={[['Consulting', 'consulting/']]}>
     <a class="btn" href={`${base}/contact/`}>Book a conversation</a>
   </PageHead>
@@ -30,6 +33,7 @@ const path = `consulting/${s.slug}/`;
       <div class="rows">{s.offers.map((o) => <div><h3>{o.name}</h3><p>{o.text}</p></div>)}</div>
     </div>
   </section>
+  {dive && <DeepDive dive={dive} />}
   {s.slug === 'deep-tech' && (
     <section class="band">
       <div class="wrap">

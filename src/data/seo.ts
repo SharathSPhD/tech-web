@@ -75,14 +75,16 @@ export const productNode = (p: Product, path: string) => ({
 });
 
 export const workNode = (w: Work, origin: string) => ({
-  '@type': 'CreativeWork',
+  '@type': 'TechArticle',
   name: w.name,
   headline: w.title,
   abstract: w.description,
   url: `${origin}/research/${w.slug}/`,
   ...(w.figure ? { image: `${origin}/${w.figure.src}` } : {}),
   sameAs: w.links.map((l) => l.href),
-  creator: org,
+  inLanguage: 'en',
+  author: org,
+  publisher: org,
 });
 
 export const researchList = (origin: string) => ({
